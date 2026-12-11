@@ -1,0 +1,16 @@
+Full RTAB-Map pipeline comparison (rtabmap-rgbd_dataset, RTAB-Map defaults, i5-1235U + Intel iGPU). Fixed-size model ROW_K 64.
+frame = camera (image load from disk) + odometry + SLAM per frame; 30 Hz budget 33 ms. Per-run: python3 summarize_runs.py <folder> <setup>
+
+== TUM fr3_long_office_household (2488 frames, slow, office desk loop), runs_fr3/
+orb n=5  ATE 5.8 ± 0.7 cm  rot 1.64 ± 0.14  odom 8 ms  runs losing tracking 0  cores 1.02  frame med 17 p99 36 ms  frames >33ms 47  total 46 s
+xfeat-cpu n=5  ATE 5.1 ± 0.3 cm  rot 1.34 ± 0.06  odom 24 ms  runs losing tracking 0  cores 3.70  frame med 34 p99 51 ms  frames >33ms 1589  total 90 s
+xfeat-gpu32 n=5  ATE 6.5 ± 0.3 cm  rot 1.39 ± 0.09  odom 23 ms  runs losing tracking 0  cores 1.06  frame med 31 p99 47 ms  frames >33ms 485  total 82 s
+xfeat-gpu32s n=5  ATE 5.6 ± 0.1 cm  rot 1.47 ± 0.05  odom 21 ms  runs losing tracking 0  cores 1.07  frame med 29 p99 45 ms  frames >33ms 157  total 78 s
+
+== TUM fr1_room (1362 frames, fast hand-held, whole room), runs_fr1room/
+orb n=5  ATE 20.6 ± 1.8 cm  rot 7.94 ± 1.67  odom 8 ms  runs losing tracking 5  cores 0.99  frame med 17 p99 46 ms  frames >33ms 457  total 34 s
+xfeat-cpu n=5  ATE 10.7 ± 1.4 cm  rot 5.01 ± 0.68  odom 24 ms  runs losing tracking 0  cores 3.70  frame med 34 p99 71 ms  frames >33ms 689  total 49 s
+xfeat-gpu32 n=10  ATE 9.5 ± 1.5 cm  rot 4.36 ± 0.41  odom 22 ms  runs losing tracking 0  cores 1.09  frame med 31 p99 62 ms  frames >33ms 274  total 45 s
+xfeat-gpu32s n=10  ATE 9.2 ± 1.1 cm  rot 4.83 ± 0.56  odom 20 ms  runs losing tracking 0  cores 1.11  frame med 29 p99 62 ms  frames >33ms 104  total 42 s
+original iGPU model, first run on this new scene:  xfeat-gpu32 run1 ATE 8.6 cm rot 3.83 odom med 29 ms >100ms 595 lost 0 loops 9 cores 1.01 frame med 39 p99 377 >33ms 1001 total 242 s
+ORB lost = frames with 0 odometry inliers; on fr1_room ORB loses ~38% of frames, its ATE covers fewer poses.
